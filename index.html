@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise For You ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;700&display=swap');
+
+        :root { 
+            --primary: #8e44ad; 
+            --dark-mouve: #4a148c; 
+            --light-mouve: #f3e5f5; 
+            --gold: #d4af37;
+        }
+
+        body { 
+            background-color: var(--light-mouve); 
+            margin: 0; 
+            font-family: 'Cairo', sans-serif; 
+            color: #333; 
+            overflow-x: hidden; 
+        }
+
+        /* شاشة القفل */
+        #lock-screen { 
+            position: fixed; inset: 0; 
+            background: linear-gradient(45deg, #4a148c, #8e44ad); 
+            display: flex; justify-content: center; align-items: center; z-index: 9999; 
+        }
+        .lock-card { 
+            background: rgba(255,255,255,0.15); backdrop-filter: blur(15px); 
+            padding: 40px; border-radius: 30px; text-align: center; 
+            border: 1px solid rgba(255,255,255,0.2); width: 85%; max-width: 350px; 
+        }
+        input { width: 90%; padding: 12px; border-radius: 15px; border: none; margin: 20px 0; text-align: center; font-size: 18px; outline: none; }
+        button.login-btn { background: white; color: var(--dark-mouve); border: none; padding: 12px 30px; border-radius: 50px; cursor: pointer; font-weight: bold; }
+
+        /* المحتوى الرئيسي */
+        #main-content { display: none; padding-bottom: 50px; }
+        
+        /* تصميم الاسم المزخرف */
+        .header { 
+            background: var(--dark-mouve); padding: 70px 20px; 
+            border-radius: 0 0 60px 60px; color: white; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .name-wrapper {
+            display: inline-block;
+            position: relative;
+            padding: 10px 30px;
+        }
+        .name-wrapper::before, .name-wrapper::after {
+            content: "✨";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 25px;
+        }
+        .name-wrapper::before { right: -10px; }
+        .name-wrapper::after { left: -10px; }
+
+        #displayName { 
+            font-family: 'Aref Ruqaa', serif; 
+            font-size: 55px; 
+            margin: 0; 
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); text-shadow: 0 0 25px rgba(212, 175, 55, 0.8); }
+            100% { transform: scale(1); }
+        }
+
+        /* الأزرار */
+        .action-btn { 
+            background: var(--primary); color: white; border: none; 
+            padding: 18px 35px; border-radius: 50px; font-size: 20px; 
+            display: block; margin: 30px auto; cursor: pointer; 
+            box-shadow: 0 8px 20px rgba(142, 68, 173, 0.3);
+        }
+
+        /* منطقة الرسائل */
+        .message-line { 
+            font-family: 'Aref Ruqaa', serif; font-size: 28px; color: #4a148c; 
+            margin-bottom: 15px; opacity: 0; transform: translateY(20px);
+            transition: 1s all ease-in-out; display: block; text-align: center;
+        }
+        .message-line.visible { opacity: 1; transform: translateY(0); }
+
+        /* الصور والفيديو */
+        .photo-box { 
+            background: white; margin: 25px; padding: 15px; border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(74, 20, 140, 0.1); 
+            opacity: 0; transform: scale(0.9); transition: 1s all;
+        }
+        .photo-box.show { opacity: 1; transform: scale(1); }
+        img, video { width: 100%; border-radius: 20px; }
+        .photo-desc { display: block; padding: 15px; font-size: 19px; color: var(--primary); font-weight: bold; text-align: center; }
+
+        .heart { position: fixed; top: -10px; pointer-events: none; animation: fall linear forwards; z-index: 1000; color: #8e44ad; }
+        @keyframes fall { to { transform: translateY(110vh); } }
+    </style>
+</head>
+<body>
+
+    <div id="lock-screen">
+        <div class="lock-card">
+            <h2 style="color:white; font-family:'Aref Ruqaa'">مفاجأة خاصة ❤️</h2>
+            <input type="password" id="passInput" placeholder="أدخل كلمة السر">
+            <button class="login-btn" onclick="checkPass()">اكتشف الآن ✨</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="header">
+            <div class="name-wrapper">
+                <h1 id="displayName">تحميل...</h1>
+            </div>
+        </div>
+
+        <button id="saySomethingBtn" class="action-btn" onclick="startLongMessage()">نفسي أقولك حاجة ❤️</button>
+        <div id="long-message-area"></div>
+
+        <button id="revealPhotosBtn" class="action-btn" style="display:none;" onclick="startPhotosReveal()">أكمل المفاجأة ✨</button>
+        <div id="photos-area"></div>
+
+        <div id="video-area" style="display:none;">
+            <button class="action-btn" style="background:#e67e22">شاهد الفيديو الختامي 🎬</button>
+            <div class="photo-box show">
+                <video id="mainVideo" controls><source id="videoSrc" src="" type="video/mp4"></video>
+                <span class="photo-desc">لأنك شخص استثنائي ❤️</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let appData = {};
+        const sheetLink = 'https://docs.google.com/spreadsheets/d/1GV0CrRSqn9jEgAlLQ02qeEOX5e2VlnvWCBf0iDTk540/edit?usp=sharing';
+
+        async function loadData() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const rowId = parseInt(urlParams.get('id')) || 2;
+                const sheetId = sheetLink.match(/[-\w]{25,}/)[0];
+                const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=0&cb=${Date.now()}`;
+                
+                const res = await fetch(csvUrl);
+                const text = await res.text();
+                const rows = text.split('\n').map(r => r.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim()));
+                
+                const data = rows[rowId - 1];
+                appData = {
+                    name: data[0],
+                    longMsg: data[1] ? data[1].split('.').map(s => s.trim()) : [],
+                    photos: data[2] ? data[2].split(',').map(s => s.trim()) : [],
+                    video: data[3], // العمود D (الرابع)
+                    pass: String(data[4]).trim(),
+                    photoDescriptions: data[6] ? data[6].split(',').map(s => s.trim()) : []
+                };
+                document.getElementById('displayName').innerText = appData.name;
+                if(appData.video) document.getElementById('videoSrc').src = appData.video;
+            } catch (e) { console.error("Data Error"); }
+        }
+
+        function checkPass() {
+            if(document.getElementById('passInput').value === appData.pass) {
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            } else { alert("كلمة السر خطأ ❌"); }
+        }
+
+        function startLongMessage() {
+            document.getElementById('saySomethingBtn').style.display = 'none';
+            const area = document.getElementById('long-message-area');
+            appData.longMsg.forEach((line, i) => {
+                if(line.length < 1) return;
+                setTimeout(() => {
+                    const span = document.createElement('span');
+                    span.className = 'message-line';
+                    span.innerText = line;
+                    area.appendChild(span);
+                    setTimeout(() => span.classList.add('visible'), 100);
+                    span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if(i === appData.longMsg.length - 1) {
+                        setTimeout(() => { document.getElementById('revealPhotosBtn').style.display = 'block'; }, 2000);
+                    }
+                }, i * 3000);
+            });
+        }
+
+        function startPhotosReveal() {
+            document.getElementById('revealPhotosBtn').style.display = 'none';
+            const area = document.getElementById('photos-area');
+            appData.photos.forEach((url, i) => {
+                setTimeout(() => {
+                    const box = document.createElement('div');
+                    box.className = 'photo-box';
+                    box.innerHTML = `<img src="${url}"><span class="photo-desc">${appData.photoDescriptions[i] || ""}</span>`;
+                    area.appendChild(box);
+                    setTimeout(() => box.classList.add('show'), 100);
+                    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // إظهار الفيديو بعد آخر صورة
+                    if(i === appData.photos.length - 1 && appData.video) {
+                        setTimeout(() => {
+                            document.getElementById('video-area').style.display = 'block';
+                            document.getElementById('video-area').scrollIntoView({ behavior: 'smooth' });
+                            document.getElementById('mainVideo').load();
+                        }, 2500);
+                    }
+                }, i * 2500);
+            });
+        }
+
+        loadData();
+        setInterval(() => {
+            const h = document.createElement('div'); h.innerHTML = '💜'; h.className = 'heart';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDuration = (Math.random()*3+2)+'s';
+            document.body.appendChild(h); setTimeout(()=>h.remove(), 5000);
+        }, 400);
+    </script>
+</body>
+</html>
